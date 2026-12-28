@@ -4,7 +4,7 @@ APK collection containing six Android packages, plus three apps built by **Fr0gz
 
 - **Fr0gz Hub** — small installer app (218 KB). Fr0gz Mods is inside it; one tap installs and opens it.
 - **Fr0gz Mods** — no-root Gilla mod launcher (rebranded build of SpoomzLauncher 1.5).
-- **Fr0gz Rooted** — rooted Gilla mod launcher for the real Gilla, on the real Gilla servers (rebranded build of Zako Launcher 1.0.7).
+- **Fr0gz Rooted** — rooted Gilla mod for the real Gilla, on the real Gilla servers. Own app (`com.fr0gz.rooted`), own screen, with the C.N.E. root kit inside the same APK.
 
 ## Fr0gz Hub + Fr0gz Mods (no root)
 
@@ -33,34 +33,30 @@ If the original SpoomzLauncher is installed on the headset, uninstall it first: 
 
 ## Fr0gz Rooted (rooted Gilla mod, real Gilla servers)
 
-Download **[Fr0gzRooted.apk](https://github.com/GreatJack12/Gilla-Mods/releases/latest)** from Releases.
+Download **[Fr0gzRooted.apk](https://github.com/GreatJack12/Gilla-Mods/releases/latest)** from Releases (222.7 MB — the C.N.E. root kit is inside).
 
-Fr0gz Rooted is Zako Launcher 1.0.7 rebuilt with the Fr0gz name, icon, pfp and texts. It does not install a modded game. It keeps the real Gilla (`com.playgilla.gilla`) untouched on the headset and injects the mod menu into the running game with root (Frida), with a bypass that hides the root and Frida traces. The payload is Zako's working payload, byte-identical, so the in-game menu still shows its own menu text; only the launcher around it is Fr0gz branded.
+Fr0gz Rooted is a new app (`com.fr0gz.rooted`), not an update of Zako: it installs next to Zako and Zako can be removed. It has its own screen (not Zako's UI), a GitHub button instead of Zako's Discord link, and it bundles the C.N.E. root kit so one APK does root, mod, bypass and launch. It keeps the real Gilla (`com.playgilla.gilla`) untouched and injects the mod menu into the running game with root (Frida), with a bypass that hides the root and Frida traces. The mod payload is Zako's payload, byte-identical, so the in-game menu still shows its own menu text.
 
-Needs:
-- a rooted Quest (C.N.E. root kit from this repo: `apks/CNE/` or `apks/CrimsonRoot/`; KernelSU/SukiSU or Magisk root),
-- the real Gilla from the Meta store (build 515899 only),
-- Wi-Fi.
+Needs: the real Gilla from the Meta store (build 515899 only) and Wi-Fi. Root is done in step 1; the root kit is bundled, so no separate root download is needed.
 
 ### What to do, in order
 
-1. **Root the Quest first** with the C.N.E. kit. If the original Zako Launcher is on the headset, uninstall it first: the signature is different.
-2. Install Fr0gz Rooted and open it. **Allow root** for Fr0gz Rooted in SukiSU/Magisk. If root was already allowed, set its mount namespace to Global and retry.
-3. Tap **INSTALL / UPDATE MOD**. It unpacks the payload to `/data/adb/gilla` with root.
-4. Tap **ARM BYPASS** (starts the bypass watcher), then tap **LAUNCH GILLA** (or start Gilla yourself).
-5. In Gilla, open the mod menu. For the soundboard, import MP3 files in the Soundboard tab.
+1. **Root your Quest** — card 1: tap **Install C.N.E. & open**. Allow installs from Fr0gz Rooted when the headset asks. Follow C.N.E.'s steps. When you come back the app checks root by itself; tap **Check root** if needed. Allow root for Fr0gz Rooted in SukiSU/Magisk; if commands fail, set its mount namespace to Global and retry.
+2. **Install the menu** — card 2: tap **Install / update mod**. With root it unpacks the payload to `/data/adb/gilla` and Gilla's data folder and starts the watcher. It does not start Gilla.
+3. **Arm bypass & play** — card 3: tap **Launch Gilla (bypass on)** (or **Arm bypass**, then start Gilla yourself). Open the mod menu inside Gilla.
+4. **Tools** — card 3 also has Stop bypass, Refresh status and Read log. Card 4 has identity tools (status, new local ID, clear Gilla cache, restore stock ID): local data only.
 
 Keep in mind:
-- Gilla checks the client at sign-in and about every 30 seconds. Play Gilla bans modded accounts and headsets; a ban wave on December 20 banned 300+ modders. A server ban is enforced by Gilla sign-in and cannot be cleared from the device; it expires on its own. The reset/unban buttons in Fr0gz Rooted only clear local data and non-boot-critical ids.
-- Fr0gz Rooted does not bundle root. The root kit stays a separate download.
+- Gilla checks the client at sign-in and about every 30 seconds. Play Gilla bans modded accounts and headsets; a ban wave on December 20 banned 300+ modders. A server ban is enforced by Gilla sign-in and cannot be cleared from the device; it expires on its own.
+- Fr0gz Rooted source and build steps are in [`fr0gz-rooted/`](fr0gz-rooted/). Its APK is 222.7 MB, over Git's 100 MB file limit, so it is published in Releases only.
 
 | App | Package | Size | SHA-256 |
 | --- | --- | --- | --- |
 | Fr0gz Hub 2.0.0 | `com.fr0gz.hub` | 217,959 bytes | `5025eadefd2f81c0a36c0fb79fe24cc046e294ac14fd8b9a70a19608f9340249` |
 | Fr0gz Mods (SpoomzLauncher 1.5 rebuild) | `com.spoomz.launcher` | 152,516 bytes | `70a01146534209a02f019f7be822fb8fd1bfbef79ef5a96e6081ab4f2ea6df9d` |
-| Fr0gz Rooted (Zako Launcher 1.0.7 rebuild) | `com.gilla.launcher` | 40,428,501 bytes | `ae9a8311ec3a5494ce342e72f5fae7d7552ccd15b2fc1fe9d971feab7695af72` |
+| Fr0gz Rooted 1.0.0 | `com.fr0gz.rooted` | 222,725,028 bytes | `573263903ef42734530ee620d90fae1ae11def8274282ff46807668a00bbb695` |
 
-Android 10+ (Quest 2 / 3 / 3S / Pro). Hub source is in [`hub/`](hub/) and the Fr0gz Mods build is in [`hub/apks/spoomz.apk`](hub/apks/spoomz.apk); the Fr0gz Rooted build is in [`apks/Fr0gzRooted.apk`](apks/Fr0gzRooted.apk).
+Android 10+ (Quest 2 / 3 / 3S / Pro). Hub source is in [`hub/`](hub/) with the Fr0gz Mods build in [`hub/apks/spoomz.apk`](hub/apks/spoomz.apk).
 
 ```sh
 sh hub/build.sh
@@ -68,13 +64,12 @@ sh hub/build.sh
 
 ## Root tools and originals (separate downloads)
 
-The collection also carries the root tools and original launchers unchanged: `CNE.apk` (C.N.E. 1.0.0 root kit), `CrimsonRoot (1).apk`, `DeRootify-v1.0.2.apk`, `ZakoLauncher-1.0.7-515899 (1).apk` (original Zako), `SpoomzLauncher_(1).apk` (original Spoomz) and `LightningLauncher.apk`. Fr0gz Hub and Fr0gz Mods do not use them. Fr0gz Rooted needs the root from the C.N.E. kit.
+The collection also carries the originals unchanged: `CNE.apk` (C.N.E. 1.0.0 root kit), `CrimsonRoot (1).apk`, `DeRootify-v1.0.2.apk`, `ZakoLauncher-1.0.7-515899 (1).apk` (original Zako), `SpoomzLauncher_(1).apk` (original Spoomz) and `LightningLauncher.apk`. Fr0gz Hub and Fr0gz Mods do not use them. Fr0gz Rooted bundles the C.N.E. root kit (from `apks/CNE/`) inside its own APK.
 
 ## Files
 
 | File | Size | SHA-256 | Location |
 | --- | --- | --- | --- |
-| `Fr0gzRooted.apk` | 38.6 MB (`40,428,501` bytes) | `ae9a8311ec3a5494ce342e72f5fae7d7552ccd15b2fc1fe9d971feab7695af72` | [`apks/Fr0gzRooted.apk`](apks/Fr0gzRooted.apk) (Fr0gz build of Zako Launcher 1.0.7) |
 | `CNE.apk` | 173.9 MB (`182,318,793` bytes) | `fbea9a2345454749c4066e5a05e318e553baa3e82c0dda2f96134b77a8cefbab` | [`apks/CNE/`](apks/CNE/) (4 split parts) |
 | `CrimsonRoot (1).apk` | 175.3 MB (`183,813,833` bytes) | `552ac597f426b33306cee8295e87a2e15f03b7e7161f2694a9c91d5a74c880c3` | [`apks/CrimsonRoot/`](apks/CrimsonRoot/) (4 split parts) |
 | `DeRootify-v1.0.2.apk` | 32.6 KB (`33,389` bytes) | `3482dedfb2b296ae2d9f1163bc497a6b5e7d9aa2c8870b7a2d3659b7cd26837d` | [`apks/DeRootify-v1.0.2.apk`](apks/DeRootify-v1.0.2.apk) |

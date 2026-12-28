@@ -1,0 +1,7 @@
+build/
+dist/
+*.idsig
+# Input APKs (C.N.E. root kit, original Zako APK) are too large for git.
+apks/
+# Signing key: keep a private backup, do not publish it.
+keystore/
