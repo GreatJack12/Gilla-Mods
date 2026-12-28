@@ -1,6 +1,30 @@
 # Gilla Mods
 
-APK collection containing six Android packages.
+APK collection containing six Android packages, plus **Gilla Hub**: one app that carries the tools inside itself and installs them with one tap.
+
+## Gilla Hub (one app for everything)
+
+Download **[GillaHub.apk](https://github.com/GreatJack12/Gilla-Mods/releases/latest)** from Releases. One 227 MB app with every tool inside, so nothing has to be moved or installed by hand.
+
+| Card | Tool | Installs package |
+| --- | --- | --- |
+| Gilla mod (no root) | SpoomzLauncher 1.5 | `com.spoomz.launcher` |
+| Root your Quest | C.N.E. 1.0.0 (Tiramisu / Fugu root kit) | `cne.root.app` |
+| Gilla mod (rooted) | Zako Launcher 1.0.7 | `com.gilla.launcher` |
+| Unroot and clean up | DeRootify 1.0.2 | `com.derootify.app` |
+| Lightning Launcher+ | Lightning Launcher+ 10.0.1 | `com.threethan.launcher` |
+| Gilla game | status and launch | `com.gilla.play` / `com.playgilla.gilla` |
+
+Tap **Install & open** on a card: the hub installs the bundled APK through the headset's installer and opens it. Installed cards switch to **Open** and **Uninstall**. Needs Android 10+ (Quest 2 / 3 / 3S / Pro).
+
+`CrimsonRoot` is not inside the hub: it is the same root kit as `CNE.apk` with another package name, so the hub carries one root kit.
+
+Source and build steps are in [`hub/`](hub/):
+
+```sh
+sh apks/CNE/reassemble.sh
+sh hub/build.sh
+```
 
 ## Files
 
@@ -28,7 +52,7 @@ Parts: `CNE.apk.part00` (45 MB), `CNE.apk.part01` (45 MB), `CNE.apk.part02` (45 
   sh apks/CNE/reassemble.sh
   ```
 - **Windows (Command Prompt):**
-  ```bat
+  ```batchfile
   apks\CNE\reassemble.bat
   ```
 
@@ -41,7 +65,7 @@ Parts: `CrimsonRoot.apk.part00` (45 MB), `CrimsonRoot.apk.part01` (45 MB), `Crim
   sh apks/CrimsonRoot/reassemble.sh
   ```
 - **Windows (Command Prompt):**
-  ```bat
+  ```batchfile
   apks\CrimsonRoot\reassemble.bat
   ```
 
