@@ -1,0 +1,27 @@
+[package]
+name = "fr0gz-rooted"
+version = "2.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "fr0gz"
+crate-type = ["cdylib"]
+
+[dependencies]
+android-activity = { version = "0.6", features = ["native-activity"] }
+jni = "0.21"
+ndk = "0.9"
+image = { version = "0.25", default-features = false, features = ["webp"] }
+fontdue = "0.9"
+aes-gcm = "0.10"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+
+[workspace]
+members = ["xtask"]

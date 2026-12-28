@@ -1,7 +1,8 @@
 build/
 dist/
+target/
 *.idsig
-# Input APKs (C.N.E. root kit, original Zako APK) are too large for git.
+# Input APK (original Zako Launcher, only payload.dat is copied from it) is too large for git.
 apks/
 # Signing key: keep a private backup, do not publish it.
 keystore/

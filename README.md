@@ -1,28 +1,32 @@
 # Fr0gz Rooted
 
-Rooted Gilla mod for the real Gilla app on Meta Quest, with the C.N.E. root kit inside the same APK. Own app (`com.fr0gz.rooted`) and own look; one APK does root, mod, bypass and launch.
+Rooted Gilla mod app for the real Gilla app on Meta Quest. One branded app, written in
+Rust, with its own screen: it roots nothing else, downloads nothing and installs no other
+APK. The mod payload lives inside this APK and the app installs it with root.
 
 ## Download
 
-Download **[Fr0gzRooted.apk](https://github.com/GreatJack12/Gilla-Mods/releases/latest)** from Releases (223 MB - the C.N.E. root kit is inside).
+Download **[Fr0gzRooted.apk](https://github.com/GreatJack12/Gilla-Mods/releases/latest)** from Releases (43 MB, native Rust app).
 
-- Package: `com.fr0gz.rooted` · version 1.1.1
-- Needs: the real Gilla from the Meta store (build 515899 only) and Wi-Fi
+- Package: `com.fr0gz.rooted` · version 2.0.0 (code 4)
+- Needs: root on the Quest (SukiSU/Magisk), the real Gilla from the Meta store (build 515899 only) and Wi-Fi
 - Android 10+ (Quest 2 / 3 / 3S / Pro)
 
-Fr0gz Rooted keeps the real Gilla (`com.playgilla.gilla`) untouched and injects the mod menu into the running game with root (Frida), with a bypass that hides the root and Frida traces. The mod payload is Zako's payload, byte-identical, so the in-game menu still shows its own menu text.
+Fr0gz Rooted keeps the real Gilla (`com.playgilla.gilla`) untouched and injects the mod menu into the running game with root (Frida), with a bypass that hides the root and Frida traces. The mod payload is Zako's payload, byte-identical, so the in-game menu still shows its own menu text. The launcher around it is new: one native Rust library (`libfr0gz.so`), no Java, no dex, no Gradle.
 
 ## What to do, in order
 
-1. **Root your Quest** - card 1: tap **Install C.N.E. & open**. Allow installs from Fr0gz Rooted when the headset asks. Follow C.N.E.'s steps. When you come back the app checks root by itself; tap **Check root** if needed. Allow root for Fr0gz Rooted in SukiSU/Magisk; if commands fail, set its mount namespace to Global and retry.
-2. **Install the menu** - card 2: tap **Install / update mod**. With root it unpacks the payload to `/data/adb/gilla` and Gilla's data folder and starts the watcher. It does not start Gilla.
+1. **Root check** - card 1: root your Quest once with the C.N.E. root kit (Tiramisu, by ANDROIDD) outside this app, then tap **Check root**. Allow root for Fr0gz Rooted in SukiSU/Magisk; if commands fail, set its mount namespace to Global and retry.
+2. **Install the menu** - card 2: tap **Install / update mod**. With root it unpacks the payload from inside the APK to `/data/adb/gilla` and Gilla's data folder and starts the watcher. It does not start Gilla.
 3. **Arm bypass & play** - card 3: tap **Launch Gilla (bypass on)** (or **Arm bypass**, then start Gilla yourself). Open the mod menu inside Gilla.
-4. **Tools** - card 3 also has Stop bypass, Refresh status and Read log. Card 4 has identity tools (status, new local ID, clear Gilla cache, restore stock ID): local data only.
+4. **Tools** - card 3 also has Stop bypass, Refresh status and Read log. Identity tools: status, new local ID, clear Gilla cache, restore stock ID: local data only.
 
 Keep in mind:
+- Rooting itself (the fugu kernel exploit, wireless ADB pairing and SukiSU setup from C.N.E.) is not inside this app yet; card 1 only checks root.
 - Gilla checks the client at sign-in and about every 30 seconds. Play Gilla bans modded accounts and headsets; a ban wave on December 20 banned 300+ modders. A server ban is enforced by Gilla sign-in and cannot be cleared from the device; it expires on its own.
-- Source and build steps are in [`fr0gz-rooted/`](fr0gz-rooted/). The APK is 223 MB, over Git's 100 MB file limit, so it is published in Releases only.
+- Source and build steps are in [`fr0gz-rooted/`](fr0gz-rooted/). The APK is published in Releases only.
 - Art (banner, background, icons, app icon) made by Fr0gz; source images are in `fr0gz-rooted/art/`.
+- Not yet tested on a headset: root grant, payload deploy, bypass and menu injection still need a test on a rooted Quest running Gilla 515899.
 
 ```sh
 cd fr0gz-rooted && sh build.sh
