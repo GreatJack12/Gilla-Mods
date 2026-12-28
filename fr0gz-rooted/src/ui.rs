@@ -68,6 +68,7 @@ pub enum Action {
     IdNew,
     IdUnban,
     IdReset,
+    OpenSettings,
     OpenGithub,
 }
 
@@ -100,6 +101,7 @@ pub struct State {
     pub mod_status: String,
     pub play_status: String,
     pub identity_status: String,
+    pub settings_status: String,
     pub log_text: String,
     pub error: Option<String>,
     pub version: &'static str,
@@ -274,12 +276,10 @@ pub fn build_page(tr: &TextRenderer, st: &State, width: f32, height: f32, scroll
 
     if let Some(err) = &st.error {
         let idx = b.begin_card(true);
-        b.card_header("Startup problem", 22.0, Some("FR0GZ ROOTED COULD NOT LOAD"), ImgId::App, 56.0);
+        b.card_header("Notice", 22.0, Some("STARTUP MESSAGE"), ImgId::App, 56.0);
         b.gap(8.0);
         b.text(err, 15.0, false, COL_BODY);
         b.end_card(idx);
-        let content_h = b.y + scroll + margin;
-        return Page { ops: b.ops, hits: b.hits, content_h };
     }
 
     // Hero banner: rounded box, image fitted and centered.
@@ -359,13 +359,20 @@ pub fn build_page(tr: &TextRenderer, st: &State, width: f32, height: f32, scroll
     );
     b.gap(8.0);
     b.text(
-        "This app does not install or download other apps. Root your Quest first with the C.N.E. root kit \
-         (Tiramisu, by ANDROIDD). Then come back and tap Check root. Allow root for Fr0gz Rooted in \
-         SukiSU/Magisk; if commands fail, set its mount namespace to Global and retry.",
+        "This app does not install or download other apps. To root: open Quest settings, check that \
+         Developer Mode is on, then root once with the C.N.E. root kit (Tiramisu, by ANDROIDD). Come \
+         back and tap Check root. Allow root for Fr0gz Rooted in SukiSU/Magisk; if commands fail, set \
+         its mount namespace to Global and retry.",
         15.0,
         false,
         COL_BODY,
     );
+    b.gap(10.0);
+    b.secondary(&[("Open Quest settings", true, Action::OpenSettings)]);
+    if !st.settings_status.is_empty() {
+        b.gap(8.0);
+        b.text(&st.settings_status, 13.0, false, COL_BODY);
+    }
     b.gap(10.0);
     let rs = if st.root_status.is_empty() { "Not checked yet." } else { st.root_status.as_str() };
     let rcol = if rooted { COL_ACCENT } else { COL_BODY };

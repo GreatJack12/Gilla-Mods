@@ -2,10 +2,10 @@
 
 Rooted Gilla mod app for Meta Quest, written in Rust. One branded app: own screen, own
 buttons, own payload handling. It does not download APKs and it does not install other APKs.
-Package `com.fr0gz.rooted`, version 2.0.0 (code 4).
+Package `com.fr0gz.rooted`, version 2.0.1 (code 5).
 
 - Min Android: 10 (API 29). Built for Meta Quest 2 / 3 / 3S / Pro.
-- Output: `dist/Fr0gzRooted.apk` (43,120,150 bytes).
+- Output: `dist/Fr0gzRooted.apk` (43,132,438 bytes).
 - Ready-made build: download `Fr0gzRooted.apk` from Releases.
 
 ## How it works
@@ -19,17 +19,26 @@ into the window buffer and reads touch events directly.
   same format as Zako), unzips it to its private files folder, then runs
   `sh <stage>/deploy.sh <stage> 1.0.7` as root.
 - **No other APK**: there is no bundled C.N.E. APK, no download, no app install code. The
-  app does not open or install other apps; the only external app it starts is the real
-  Gilla through the payload's `watch.sh`.
+  app does not install other apps. The only external apps it opens are Quest Settings
+  ("Open Quest settings" button) and the real Gilla through the payload's `watch.sh`.
+- **Window**: each frame goes into the window buffer using the buffer's own width, height,
+  stride and format (RGBA or BGRA). The app never resizes the buffer, skips zero-size
+  buffers and retries with RGBA_8888 if the format is not 4 bytes per pixel.
+- **Fonts**: DejaVu Sans from `app/assets/fonts/`. If a font file cannot be read, the app
+  uses its built-in bitmap font (`src/pixelfont.rs`) and shows a notice card, so the
+  screen never stays blank.
 
 ## Screen (one page, top to bottom)
 
 - Background (`app/assets/bg.webp`), hero banner (`app/assets/banner.webp`), title row
   `FR0GZ` / `ROOTED` with the app icon, tagline, three status chips: ROOT · MOD · GILLA.
-- **1 · Root check** — card 1 checks `su` (`id`). Rooting itself is done once with the
-  C.N.E. root kit (Tiramisu, by ANDROIDD) outside this app; then tap "Check root". Allow
-  root for Fr0gz Rooted in SukiSU/Magisk; if commands fail, set its mount namespace to
-  Global and retry.
+- **1 · Root check** — card 1 checks `su` (`id`) and has an **Open Quest settings**
+  button. It opens the Quest Settings app the same way the GoToSettings APK does: launch
+  intent for `com.android.settings`, with the app-details settings intent for
+  `com.android.settings` as fallback, so Developer Mode can be turned on easily. Rooting
+  itself is done once with the C.N.E. root kit (Tiramisu, by ANDROIDD) outside this app;
+  then tap "Check root". Allow root for Fr0gz Rooted in SukiSU/Magisk; if commands fail,
+  set its mount namespace to Global and retry.
 - **2 · Install the menu** — "Install / update mod": decrypts and unzips `payload.dat`,
   runs Zako's `deploy.sh` as root (240 s timeout), then runs the READY check.
 - **3 · Arm bypass & play** — "Launch Gilla (bypass on)" runs `sh /data/adb/gilla/watch.sh auto`;
@@ -48,6 +57,7 @@ into the window buffer and reads touch events directly.
 | `src/lib.rs` | this project | app loop, root shell, payload decrypt/unzip, worker thread, JNI bridge |
 | `src/ui.rs` | this project | page layout, actions, touch hit boxes |
 | `src/render.rs` | this project | software renderer: canvas, rounded boxes, bitmaps, text |
+| `src/pixelfont.rs` | this project | built-in bitmap font, used when a font file is missing |
 | `app/assets/payload.dat` | original Zako Launcher payload | 40,318,351 bytes, SHA-256 `3b98cf87…`, unchanged; decrypted at runtime |
 | `app/assets/*.webp` | images by Fr0gz (`art/`) | banner, background, icons, app icon |
 | `app/assets/fonts/` | DejaVu Sans / DejaVu Sans Bold | text font, license included |
@@ -113,6 +123,9 @@ with the same key.
   accounts and headsets (300+ banned on December 20). A server ban is enforced by Gilla
   sign-in and cannot be cleared from the device; it expires on its own.
 - Art (banner, background, icons, app icon) made by Fr0gz. Source images are in `art/`.
-- Built and checked on the build machine only (compile, APK structure and signature).
-  Root grant, payload deploy, bypass and menu injection still need a test on a rooted
-  headset running Gilla 515899.
+- Built and checked on the build machine (compile, APK structure and signature) and the
+  same code is tested on an Android 11 emulator: the full screen renders, it scrolls and
+  reacts to touch, the Open Quest settings button opens Settings, and the built-in font
+  fallback shows the screen when the font files are removed. Version 2.0.1 was not yet
+  tested on a Quest headset. Root grant, payload deploy, bypass and menu injection still
+  need a test on a rooted headset running Gilla 515899.

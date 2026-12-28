@@ -4,6 +4,8 @@ use std::collections::HashMap;
 
 use fontdue::{Font, FontSettings};
 
+use crate::pixelfont;
+
 pub type Rgba = [u8; 4];
 
 #[derive(Clone)]
@@ -212,7 +214,7 @@ impl Canvas {
     pub fn text(&mut self, tr: &mut TextRenderer, lines: &[Line], x: f32, y: f32, size: f32, bold: bool, color: Rgba) {
         let px = size.round().max(1.0) as u32;
         let px_size = px as f32;
-        let ascent = tr.font(bold).horizontal_line_metrics(px_size).map(|m| m.ascent).unwrap_or(px_size * 0.8);
+        let ascent = tr.ascent(size, bold);
         let lh = tr.line_height(size);
         for (i, line) in lines.iter().enumerate() {
             let base = y + i as f32 * lh + ascent;
@@ -248,9 +250,63 @@ pub struct Line {
     pub width: f32,
 }
 
+static EMPTY_ROWS: [u16; pixelfont::ROWS] = [0; pixelfont::ROWS];
+
+fn px_scale(px: u32) -> usize {
+    ((px as f32 / pixelfont::REF_PX as f32).round() as usize).max(1)
+}
+
+/// Map a few common non-ASCII text symbols to ASCII for the built-in bitmap font.
+fn pixel_char(ch: char) -> char {
+    match ch {
+        '\u{2014}' | '\u{2013}' | '\u{2212}' => '-',
+        '\u{00b7}' | '\u{2022}' | '\u{2026}' => '.',
+        '\u{2018}' | '\u{2019}' => '\'',
+        '\u{201c}' | '\u{201d}' => '"',
+        c if (32..127).contains(&(c as u32)) => c,
+        _ => '?',
+    }
+}
+
+fn pixel_glyph(ch: char, px: f32) -> (fontdue::Metrics, Vec<u8>) {
+    let pxi = px.round().max(1.0) as u32;
+    let s = px_scale(pxi);
+    let ch = pixel_char(ch);
+    let (adv, w, rows) = match pixelfont::glyph(ch) {
+        Some(g) => (g.adv as usize, g.w as usize, g.rows),
+        None => (4, 0, EMPTY_ROWS),
+    };
+    let mut m = fontdue::Metrics::default();
+    m.advance_width = (adv * s) as f32;
+    m.advance_height = (pixelfont::LINE * s) as f32;
+    if w == 0 {
+        return (m, Vec::new());
+    }
+    let gw = w * s;
+    let gh = pixelfont::ROWS * s;
+    let mut out = vec![0u8; gw * gh];
+    for r in 0..pixelfont::ROWS {
+        let bits = rows[r];
+        for c in 0..w {
+            if (bits >> c) & 1 != 0 {
+                for dy in 0..s {
+                    for dx in 0..s {
+                        out[(r * s + dy) * gw + c * s + dx] = 255;
+                    }
+                }
+            }
+        }
+    }
+    m.xmin = 0;
+    m.ymin = 0;
+    m.width = gw;
+    m.height = gh;
+    (m, out)
+}
+
 pub struct TextRenderer {
-    regular: Font,
-    bold: Font,
+    regular: Option<Font>,
+    bold: Option<Font>,
     glyphs: HashMap<(u8, char, u32), (fontdue::Metrics, Vec<u8>)>,
 }
 
@@ -258,38 +314,66 @@ impl TextRenderer {
     pub fn new(regular: &[u8], bold: &[u8]) -> Result<Self, String> {
         let r = Font::from_bytes(regular, FontSettings::default()).map_err(|e| format!("regular font: {e}"))?;
         let b = Font::from_bytes(bold, FontSettings::default()).map_err(|e| format!("bold font: {e}"))?;
-        Ok(Self { regular: r, bold: b, glyphs: HashMap::new() })
+        Ok(Self { regular: Some(r), bold: Some(b), glyphs: HashMap::new() })
     }
 
-    fn font(&self, bold: bool) -> &Font {
+    /// Built-in bitmap font. Works without any asset files.
+    pub fn pixel() -> Self {
+        Self { regular: None, bold: None, glyphs: HashMap::new() }
+    }
+
+    fn font(&self, bold: bool) -> Option<&Font> {
         if bold {
-            &self.bold
+            self.bold.as_ref().or(self.regular.as_ref())
         } else {
-            &self.regular
+            self.regular.as_ref()
         }
     }
 
     fn advance(&self, ch: char, px: f32, bold: bool) -> f32 {
-        self.font(bold).metrics(ch, px).advance_width
+        match self.font(bold) {
+            Some(f) => f.metrics(ch, px).advance_width,
+            None => {
+                let pxi = px.round().max(1.0) as u32;
+                let s = px_scale(pxi) as f32;
+                let adv = pixelfont::glyph(pixel_char(ch)).map(|g| g.adv as f32).unwrap_or(4.0);
+                adv * s
+            }
+        }
     }
 
     fn glyph(&mut self, ch: char, px: f32, bold: bool) -> &(fontdue::Metrics, Vec<u8>) {
         let key = (bold as u8, ch, px.round() as u32);
         if !self.glyphs.contains_key(&key) {
-            let (m, b) = self.font(bold).rasterize(ch, px);
-            self.glyphs.insert(key, (m, b));
+            let g = match self.font(bold) {
+                Some(f) => f.rasterize(ch, px),
+                None => pixel_glyph(ch, px),
+            };
+            self.glyphs.insert(key, g);
         }
         self.glyphs.get(&key).unwrap()
     }
 
     pub fn measure(&self, s: &str, size: f32, bold: bool) -> f32 {
         let px = size.round().max(1.0);
-        s.chars().map(|c| self.font(bold).metrics(c, px).advance_width).sum()
+        s.chars().map(|c| self.advance(c, px, bold)).sum()
     }
 
     pub fn line_height(&self, size: f32) -> f32 {
         let px = size.round().max(1.0);
-        self.regular.horizontal_line_metrics(px).map(|m| m.new_line_size).unwrap_or(px * 1.22).max(px)
+        match self.font(false) {
+            Some(f) => f.horizontal_line_metrics(px).map(|m| m.new_line_size).unwrap_or(px * 1.22).max(px),
+            None => (pixelfont::LINE as f32) * px_scale(px as u32) as f32,
+        }
+    }
+
+    /// Distance from the top of a text line to the baseline.
+    pub fn ascent(&self, size: f32, bold: bool) -> f32 {
+        let px = size.round().max(1.0);
+        match self.font(bold) {
+            Some(f) => f.horizontal_line_metrics(px).map(|m| m.ascent).unwrap_or(px * 0.8),
+            None => (pixelfont::ROWS as f32) * px_scale(px as u32) as f32,
+        }
     }
 
     /// Word-wrap text (honors '\n'); long words are split on character boundaries.

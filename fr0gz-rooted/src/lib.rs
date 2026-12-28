@@ -1,6 +1,7 @@
 //! Fr0gz Rooted 2.0.0: one Rust app for Meta Quest.
 //! Own UI (software rendered), no other APKs: the mod payload is inside this APK.
 
+mod pixelfont;
 mod render;
 mod ui;
 
@@ -30,7 +31,7 @@ use jni::JavaVM;
 use render::{Bitmap, Canvas, TextRenderer};
 use ui::{Action, Hit, ImgId, Op, State};
 
-const VERSION: &str = "2.0.0";
+const VERSION: &str = "2.0.1";
 const PAYLOAD_VERSION: &str = "1.0.7";
 const PAYLOAD_KEY_HEX: &str = "81c0e496727e54c0d5c7dacec548d0a430d00b57dbe7660425e4ff28e66d3de8";
 const DIR: &str = "/data/adb/gilla";
@@ -443,6 +444,60 @@ impl Bridge {
             }
         }
     }
+
+    /// Open the Quest system settings, the same way the GoToSettings app by arpruss does:
+    /// launch intent for com.android.settings, or the app details screen as a fallback.
+    fn open_settings(&self) -> Result<(), String> {
+        const FLAGS: i32 = 0x1000_4000; // FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK
+        let mut env = self.env()?;
+        let act = unsafe { JObject::from_raw(self.activity) };
+        let res = (|| -> Result<(), jni::errors::Error> {
+            let pkg = env.new_string("com.android.settings")?;
+            let pm = env.call_method(&act, "getPackageManager", "()Landroid/content/pm/PackageManager;", &[])?.l()?;
+            let launch = env
+                .call_method(
+                    &pm,
+                    "getLaunchIntentForPackage",
+                    "(Ljava/lang/String;)Landroid/content/Intent;",
+                    &[JValue::Object(&pkg)],
+                )
+                .and_then(|v| v.l());
+            let launched = match launch {
+                Ok(intent) if !intent.is_null() => {
+                    env.call_method(&intent, "setFlags", "(I)Landroid/content/Intent;", &[JValue::Int(FLAGS)])?;
+                    env.call_method(&act, "startActivity", "(Landroid/content/Intent;)V", &[JValue::Object(&intent)])?;
+                    true
+                }
+                _ => {
+                    let _ = env.exception_clear();
+                    false
+                }
+            };
+            if !launched {
+                let uri_s = env.new_string("package:com.android.settings")?;
+                let uri = env
+                    .call_static_method("android/net/Uri", "parse", "(Ljava/lang/String;)Landroid/net/Uri;", &[JValue::Object(&uri_s)])?
+                    .l()?;
+                let action = env.new_string("android.settings.APPLICATION_DETAILS_SETTINGS")?;
+                let intent = env.new_object(
+                    "android/content/Intent",
+                    "(Ljava/lang/String;Landroid/net/Uri;)V",
+                    &[JValue::Object(&action), JValue::Object(&uri)],
+                )?;
+                env.call_method(&intent, "setPackage", "(Ljava/lang/String;)Landroid/content/Intent;", &[JValue::Object(&pkg)])?;
+                env.call_method(&intent, "setFlags", "(I)Landroid/content/Intent;", &[JValue::Int(FLAGS)])?;
+                env.call_method(&act, "startActivity", "(Landroid/content/Intent;)V", &[JValue::Object(&intent)])?;
+            }
+            Ok(())
+        })();
+        match res {
+            Ok(()) => Ok(()),
+            Err(e) => {
+                let _ = env.exception_clear();
+                Err(e.to_string())
+            }
+        }
+    }
 }
 
 // ------------------------------------------------------------------ assets
@@ -450,19 +505,23 @@ impl Bridge {
 fn read_asset(am: &AssetManager, name: &str) -> Option<Vec<u8>> {
     let c = CString::new(name).ok()?;
     let mut asset = am.open(&c)?;
-    let buf = asset.buffer().ok()?;
-    Some(buf.to_vec())
+    let mut buf = Vec::with_capacity(asset.length());
+    asset.read_to_end(&mut buf).ok()?;
+    if buf.is_empty() {
+        None
+    } else {
+        Some(buf)
+    }
 }
 
 // ------------------------------------------------------------------ app state
 
 struct App {
     state: State,
-    tr: Option<TextRenderer>,
+    tr: TextRenderer,
     images: HashMap<&'static str, Bitmap>,
     scaled: HashMap<(ImgId, u32, u32), Bitmap>,
     bg: Option<(usize, usize, Bitmap)>,
-    geom: (usize, usize),
     canvas: Canvas,
     bridge: Option<Bridge>,
     tx: Sender<Job>,
@@ -498,17 +557,19 @@ impl App {
                 None => errors.push(format!("missing asset {}", id.asset())),
             }
         }
-        let tr = match (read_asset(am, "fonts/DejaVuSans.ttf"), read_asset(am, "fonts/DejaVuSans-Bold.ttf")) {
+        let regular_font = read_asset(am, "fonts/DejaVuSans.ttf");
+        let bold_font = read_asset(am, "fonts/DejaVuSans-Bold.ttf");
+        let tr = match (regular_font, bold_font) {
             (Some(r), Some(b)) => match TextRenderer::new(&r, &b) {
-                Ok(t) => Some(t),
+                Ok(t) => t,
                 Err(e) => {
-                    errors.push(e);
-                    None
+                    errors.push(format!("Font parse problem ({e}). Using the built-in bitmap font."));
+                    TextRenderer::pixel()
                 }
             },
             _ => {
-                errors.push("font assets are missing".to_string());
-                None
+                errors.push("Font files missing from the APK. Using the built-in bitmap font.".to_string());
+                TextRenderer::pixel()
             }
         };
         let bridge = match Bridge::new(app) {
@@ -536,6 +597,7 @@ impl App {
             mod_status: String::new(),
             play_status: "Nothing done yet.".to_string(),
             identity_status: String::new(),
+            settings_status: String::new(),
             log_text: "(log is empty)".to_string(),
             error: if errors.is_empty() { None } else { Some(errors.join("\n")) },
             version: VERSION,
@@ -546,7 +608,6 @@ impl App {
             images,
             scaled: HashMap::new(),
             bg: None,
-            geom: (0, 0),
             canvas: Canvas::new(1, 1),
             bridge,
             tx,
@@ -564,13 +625,9 @@ impl App {
             dirty: true,
             quit: false,
         };
-        if a.state.error.is_none() {
-            a.refresh_gilla();
-            a.state.busy = true;
-            let _ = a.tx.send(Job::ProbeRoot { check_mod: true });
-        } else {
-            a.state.busy = false;
-        }
+        a.refresh_gilla();
+        a.state.busy = true;
+        let _ = a.tx.send(Job::ProbeRoot { check_mod: true });
         a
     }
 
@@ -660,6 +717,16 @@ impl App {
                 self.state.busy = true;
                 self.state.identity_status = busy_text.to_string();
                 let _ = self.tx.send(Job::Identity(arg));
+            }
+            Action::OpenSettings => {
+                let res = match &self.bridge {
+                    Some(b) => b.open_settings(),
+                    None => Err("no Android bridge".to_string()),
+                };
+                self.state.settings_status = match res {
+                    Ok(()) => "Quest settings opened. Check Developer Mode, then come back.".to_string(),
+                    Err(e) => format!("Could not open Quest settings: {e}"),
+                };
             }
             Action::OpenGithub => {
                 let res = match &self.bridge {
@@ -790,58 +857,41 @@ impl App {
         }
     }
 
-    fn present(&mut self, win: &NativeWindow, sw: usize, sh: usize) {
-        if self.geom != (sw, sh) {
-            if win.set_buffers_geometry(sw as i32, sh as i32, Some(HardwareBufferFormat::R8G8B8A8_UNORM)).is_ok() {
-                self.geom = (sw, sh);
-            }
-        }
-        if let Ok(mut guard) = win.lock(None) {
-            let gw = guard.width();
-            let gh = guard.height();
-            let n_vis = self.canvas.w.min(gw) * 4;
-            if let Some(lines) = guard.lines() {
-                for (y, line) in lines.enumerate() {
-                    if y >= self.canvas.h || y >= sh || y >= gh {
-                        break;
-                    }
-                    let si = y * self.canvas.w * 4;
-                    let src = &self.canvas.px[si..si + n_vis];
-                    unsafe {
-                        std::ptr::copy_nonoverlapping(src.as_ptr(), line.as_mut_ptr() as *mut u8, n_vis);
-                    }
-                }
-            }
-        }
-    }
-
     fn draw(&mut self, win: &NativeWindow) {
-        let sw = win.width().max(1) as usize;
-        let sh = win.height().max(1) as usize;
-        if self.canvas.w != sw || self.canvas.h != sh {
-            self.canvas = Canvas::new(sw, sh);
+        // Use the buffer that the window gives us: its own size and format.
+        // Do not force a buffer size from the window size (that can freeze a 1x1 surface).
+        let mut guard = match win.lock(None) {
+            Ok(g) => g,
+            Err(_) => return,
+        };
+        let gw = guard.width();
+        let gh = guard.height();
+        if gw == 0 || gh == 0 {
+            return;
+        }
+        let fmt = guard.format();
+        if fmt.bytes_per_pixel() != Some(4) {
+            // Not a 32-bit RGBA-like buffer. Ask for RGBA and retry on the next loop.
+            drop(guard);
+            let _ = win.set_buffers_geometry(gw as i32, gh as i32, Some(HardwareBufferFormat::R8G8B8A8_UNORM));
+            return;
+        }
+        if self.canvas.w != gw || self.canvas.h != gh {
+            self.canvas = Canvas::new(gw, gh);
             self.bg = None;
             self.scaled.clear();
         }
-        let page = match self.tr.as_ref() {
-            Some(tr) => ui::build_page(tr, &self.state, sw as f32, sh as f32, self.scroll),
-            None => {
-                self.canvas.fill([0x50, 0x10, 0x10, 255]);
-                self.present(win, sw, sh);
-                self.dirty = false;
-                return;
-            }
-        };
-        self.max_scroll = (page.content_h - sh as f32).max(0.0);
+        let page = ui::build_page(&self.tr, &self.state, gw as f32, gh as f32, self.scroll);
+        self.max_scroll = (page.content_h - gh as f32).max(0.0);
         if self.scroll > self.max_scroll {
             self.scroll = self.max_scroll;
         }
         self.hits = page.hits;
         self.canvas.fill(ui::COL_BG);
-        let bg_ok = matches!(&self.bg, Some((w, h, _)) if *w == sw && *h == sh);
+        let bg_ok = matches!(&self.bg, Some((w, h, _)) if *w == gw && *h == gh);
         if !bg_ok {
             if let Some(b) = self.images.get("bg.webp") {
-                self.bg = Some((sw, sh, b.covered(sw, sh)));
+                self.bg = Some((gw, gh, b.covered(gw, gh)));
             }
         }
         if let Some((_, _, b)) = &self.bg {
@@ -862,14 +912,37 @@ impl App {
                     }
                 }
                 Op::Text { lines, x, y, size, bold, color } => {
-                    if let Some(tr) = self.tr.as_mut() {
-                        self.canvas.text(tr, lines, *x, *y, *size, *bold, *color);
+                    self.canvas.text(&mut self.tr, lines, *x, *y, *size, *bold, *color);
+                }
+            }
+        }
+        // Copy the canvas into the window buffer (stride-aware; swap channels for BGRA).
+        let bgra = i32::from(fmt) == 5; // AHARDWAREBUFFER_FORMAT_B8G8R8A8_UNORM
+        let stride = guard.stride();
+        let w = gw.min(self.canvas.w);
+        let rows = gh.min(self.canvas.h);
+        if let Some(bytes) = guard.bytes() {
+            for y in 0..rows {
+                let s0 = y * self.canvas.w * 4;
+                let src = &self.canvas.px[s0..s0 + w * 4];
+                let d0 = y * stride * 4;
+                let dst = &mut bytes[d0..d0 + w * 4];
+                if bgra {
+                    for x in 0..w {
+                        dst[x * 4].write(src[x * 4 + 2]);
+                        dst[x * 4 + 1].write(src[x * 4 + 1]);
+                        dst[x * 4 + 2].write(src[x * 4]);
+                        dst[x * 4 + 3].write(255);
+                    }
+                } else {
+                    for (d, s) in dst.iter_mut().zip(src.iter()) {
+                        d.write(*s);
                     }
                 }
             }
         }
-        self.present(win, sw, sh);
         self.dirty = false;
+        // guard drops here -> unlockAndPost
     }
 }
 

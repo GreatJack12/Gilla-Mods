@@ -8,7 +8,7 @@ APK. The mod payload lives inside this APK and the app installs it with root.
 
 Download **[Fr0gzRooted.apk](https://github.com/GreatJack12/Gilla-Mods/releases/latest)** from Releases (43 MB, native Rust app).
 
-- Package: `com.fr0gz.rooted` · version 2.0.0 (code 4)
+- Package: `com.fr0gz.rooted` · version 2.0.1 (code 5)
 - Needs: root on the Quest (SukiSU/Magisk), the real Gilla from the Meta store (build 515899 only) and Wi-Fi
 - Android 10+ (Quest 2 / 3 / 3S / Pro)
 
@@ -16,7 +16,7 @@ Fr0gz Rooted keeps the real Gilla (`com.playgilla.gilla`) untouched and injects 
 
 ## What to do, in order
 
-1. **Root check** - card 1: root your Quest once with the C.N.E. root kit (Tiramisu, by ANDROIDD) outside this app, then tap **Check root**. Allow root for Fr0gz Rooted in SukiSU/Magisk; if commands fail, set its mount namespace to Global and retry.
+1. **Root check** - card 1: tap **Open Quest settings** to turn on Developer Mode (it opens Quest Settings the same way the GoToSettings APK does). Then root your Quest once with the C.N.E. root kit (Tiramisu, by ANDROIDD) outside this app and tap **Check root**. Allow root for Fr0gz Rooted in SukiSU/Magisk; if commands fail, set its mount namespace to Global and retry.
 2. **Install the menu** - card 2: tap **Install / update mod**. With root it unpacks the payload from inside the APK to `/data/adb/gilla` and Gilla's data folder and starts the watcher. It does not start Gilla.
 3. **Arm bypass & play** - card 3: tap **Launch Gilla (bypass on)** (or **Arm bypass**, then start Gilla yourself). Open the mod menu inside Gilla.
 4. **Tools** - card 3 also has Stop bypass, Refresh status and Read log. Identity tools: status, new local ID, clear Gilla cache, restore stock ID: local data only.
@@ -26,6 +26,7 @@ Keep in mind:
 - Gilla checks the client at sign-in and about every 30 seconds. Play Gilla bans modded accounts and headsets; a ban wave on December 20 banned 300+ modders. A server ban is enforced by Gilla sign-in and cannot be cleared from the device; it expires on its own.
 - Source and build steps are in [`fr0gz-rooted/`](fr0gz-rooted/). The APK is published in Releases only.
 - Art (banner, background, icons, app icon) made by Fr0gz; source images are in `fr0gz-rooted/art/`.
+- 2.0.1 fixes the blank reddish screen from 2.0.0: it removes the dark red fallback fill, draws into the window buffer's own size and format, reads assets safely, and falls back to a built-in bitmap font with an on-screen notice if fonts fail. It renders correctly on an Android 11 emulator.
 - Not yet tested on a headset: root grant, payload deploy, bypass and menu injection still need a test on a rooted Quest running Gilla 515899.
 
 ```sh
