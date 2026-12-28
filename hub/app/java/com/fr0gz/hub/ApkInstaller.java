@@ -1,4 +1,4 @@
-package com.gillahub.app;
+package com.fr0gz.hub;
 
 import android.app.PendingIntent;
 import android.content.Context;
@@ -20,7 +20,7 @@ import java.util.concurrent.Executors;
  */
 public final class ApkInstaller {
 
-    public static final String ACTION_RESULT = "com.gillahub.app.action.INSTALL_RESULT";
+    public static final String ACTION_RESULT = "com.fr0gz.hub.action.INSTALL_RESULT";
 
     public interface Listener {
         void onProgress(String id, int percent);

@@ -37,7 +37,7 @@ echo [1/7] resources
 "%BT%\aapt2.exe" compile --dir app\res -o build\res.zip || exit /b 1
 "%BT%\aapt2.exe" link -o build\base.apk -I "%AJ%" --manifest app\AndroidManifest.xml -R build\res.zip -A build\assets --java build\gen -0 apk --auto-add-overlay || exit /b 1
 echo [2/7] javac
-javac --release 11 -encoding UTF-8 -classpath "%AJ%" -d build\classes app\java\com\gillahub\app\ApkInstaller.java app\java\com\gillahub\app\Catalog.java app\java\com\gillahub\app\MainActivity.java build\gen\com\gillahub\app\R.java || exit /b 1
+javac --release 11 -encoding UTF-8 -classpath "%AJ%" -d build\classes app\java\com\fr0gz\hub\ApkInstaller.java app\java\com\fr0gz\hub\Catalog.java app\java\com\fr0gz\hub\MainActivity.java build\gen\com\fr0gz\hub\R.java || exit /b 1
 echo [3/7] d8
 jar cf build\classes.jar -C build\classes . || exit /b 1
 java -cp "%BT%\lib\d8.jar" com.android.tools.r8.D8 --release --min-api 29 --lib "%AJ%" --output build\dex build\classes.jar || exit /b 1
@@ -46,12 +46,12 @@ python tools\apkpack.py build\base.apk build\dex\classes.dex build\unsigned.apk 
 echo [5/7] zipalign
 "%BT%\zipalign.exe" -f -p 4 build\unsigned.apk build\aligned.apk || exit /b 1
 echo [6/7] sign
-set "KS=keystore\gilla-hub.jks"
+set "KS=keystore\fr0gz-hub.jks"
 if not exist "%KS%" (
   if not exist keystore mkdir keystore
-  keytool -genkeypair -keystore "%KS%" -storepass android -keypass android -alias gillahub -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Gilla Hub, O=Gilla Hub, C=US" || exit /b 1
+  keytool -genkeypair -keystore "%KS%" -storepass android -keypass android -alias fr0gz -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Fr0gz Hub, O=Fr0gz Hub, C=US" || exit /b 1
 )
-java -cp "%BT%\lib\apksigner.jar" com.android.apksigner.ApkSignerTool sign --ks "%KS%" --ks-key-alias gillahub --ks-pass pass:android --key-pass pass:android --out dist\GillaHub.apk build\aligned.apk || exit /b 1
+java -cp "%BT%\lib\apksigner.jar" com.android.apksigner.ApkSignerTool sign --ks "%KS%" --ks-key-alias fr0gz --ks-pass pass:android --key-pass pass:android --out dist\Fr0gzHub.apk build\aligned.apk || exit /b 1
 echo [7/7] verify
-java -cp "%BT%\lib\apksigner.jar" com.android.apksigner.ApkSignerTool verify --print-certs dist\GillaHub.apk || exit /b 1
-echo Built dist\GillaHub.apk
+java -cp "%BT%\lib\apksigner.jar" com.android.apksigner.ApkSignerTool verify --print-certs dist\Fr0gzHub.apk || exit /b 1
+echo Built dist\Fr0gzHub.apk

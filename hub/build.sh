@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Builds dist/GillaHub.apk with the Android SDK tools only (no Gradle).
+# Builds dist/Fr0gzHub.apk with the Android SDK tools only (no Gradle).
 # Needs: JDK 17+, Python 3, Android SDK with platform android-34 and build-tools 36.0.0.
 # Source APKs are read from (in order): $APKS_DIR, ./apks, ../apks (repo layout).
 set -eu
@@ -79,10 +79,10 @@ echo "[1/7] resources"
 
 echo "[2/7] javac"
 javac --release 11 -encoding UTF-8 -classpath "$ANDROID_JAR" -d build/classes \
-  app/java/com/gillahub/app/ApkInstaller.java \
-  app/java/com/gillahub/app/Catalog.java \
-  app/java/com/gillahub/app/MainActivity.java \
-  build/gen/com/gillahub/app/R.java
+  app/java/com/fr0gz/hub/ApkInstaller.java \
+  app/java/com/fr0gz/hub/Catalog.java \
+  app/java/com/fr0gz/hub/MainActivity.java \
+  build/gen/com/fr0gz/hub/R.java
 
 echo "[3/7] d8"
 jar cf build/classes.jar -C build/classes .
@@ -96,18 +96,18 @@ echo "[5/7] zipalign"
 "$ZIPALIGN" -f -p 4 build/unsigned.apk build/aligned.apk
 
 echo "[6/7] sign"
-KEYSTORE="${KEYSTORE:-$ROOT/keystore/gilla-hub.jks}"
+KEYSTORE="${KEYSTORE:-$ROOT/keystore/fr0gz-hub.jks}"
 if [ ! -f "$KEYSTORE" ]; then
   mkdir -p "$(dirname "$KEYSTORE")"
   keytool -genkeypair -keystore "$KEYSTORE" -storepass android -keypass android \
-    -alias gillahub -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=Gilla Hub, O=Gilla Hub, C=US"
+    -alias fr0gz -keyalg RSA -keysize 2048 -validity 10000 \
+    -dname "CN=Fr0gz Hub, O=Fr0gz Hub, C=US"
 fi
 java -cp "$BT/lib/apksigner.jar" com.android.apksigner.ApkSignerTool sign \
-  --ks "$KEYSTORE" --ks-key-alias gillahub --ks-pass pass:android --key-pass pass:android \
-  --out dist/GillaHub.apk build/aligned.apk
+  --ks "$KEYSTORE" --ks-key-alias fr0gz --ks-pass pass:android --key-pass pass:android \
+  --out dist/Fr0gzHub.apk build/aligned.apk
 
 echo "[7/7] verify"
-java -cp "$BT/lib/apksigner.jar" com.android.apksigner.ApkSignerTool verify --print-certs dist/GillaHub.apk | head -4
-ls -l dist/GillaHub.apk
-echo "Built dist/GillaHub.apk"
+java -cp "$BT/lib/apksigner.jar" com.android.apksigner.ApkSignerTool verify --print-certs dist/Fr0gzHub.apk | head -4
+ls -l dist/Fr0gzHub.apk
+echo "Built dist/Fr0gzHub.apk"

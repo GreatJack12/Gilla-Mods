@@ -1,10 +1,30 @@
 # Gilla Mods
 
-APK collection containing six Android packages, plus **Gilla Hub**: one app that carries the tools inside itself and installs them with one tap.
+APK collection containing six Android packages, plus **Fr0gz Hub**: one app built by Fr0gz that carries the tools inside itself and installs them with one tap.
 
-## Gilla Hub (one app for everything)
+## Fr0gz Hub (one app for everything)
 
-Download **[GillaHub.apk](https://github.com/GreatJack12/Gilla-Mods/releases/latest)** from Releases. One 227 MB app with every tool inside, so nothing has to be moved or installed by hand.
+Download **[Fr0gzHub.apk](https://github.com/GreatJack12/Gilla-Mods/releases/latest)** from Releases. One 227 MB app with every tool inside, so nothing has to be moved or installed by hand.
+
+### What to do, in order (the same guide is at the top inside the app)
+
+**First time:** tap Install & open on any card. The headset opens a settings page once: turn on "Allow from this source" for Fr0gz Hub, then go back. The install continues by itself.
+
+**Path A — Gilla mod, no root (easiest)**
+
+1. Tap "Gilla mod (no root)" → Install & open. SpoomzLauncher opens.
+2. In SpoomzLauncher tap INSTALL NEW GILLA. It downloads and installs the mod. Needs Wi-Fi; keep about 3 GB free.
+3. Tap LAUNCH GILLA. Turn on the private-room toggle first if you want a private room.
+
+**Path B — Gilla mod, rooted**
+
+1. Tap "Root your Quest" → Install & open. Follow the steps inside C.N.E. until it finishes. If the headset restarts, open Fr0gz Hub again.
+2. Tap "Gilla mod (rooted)" → Install & open. Zako opens.
+3. In Zako tap INSTALL / UPDATE MOD and allow root. Then tap ARM BYPASS, then LAUNCH GILLA.
+
+**Undo root:** tap "Unroot and clean up" → Install & open, then use DeRootify.
+
+### Cards
 
 | Card | Tool | Installs package |
 | --- | --- | --- |
@@ -15,7 +35,7 @@ Download **[GillaHub.apk](https://github.com/GreatJack12/Gilla-Mods/releases/lat
 | Lightning Launcher+ | Lightning Launcher+ 10.0.1 | `com.threethan.launcher` |
 | Gilla game | status and launch | `com.gilla.play` / `com.playgilla.gilla` |
 
-Tap **Install & open** on a card: the hub installs the bundled APK through the headset's installer and opens it. Installed cards switch to **Open** and **Uninstall**. Needs Android 10+ (Quest 2 / 3 / 3S / Pro).
+Package `com.fr0gz.hub` · Android 10+ (Quest 2 / 3 / 3S / Pro) · 226,751,608 bytes · SHA-256 `85520d7b396efa41a08c9de61a2f38a38e715ec9dc2b80ec99e5e3ad3c991fca`
 
 `CrimsonRoot` is not inside the hub: it is the same root kit as `CNE.apk` with another package name, so the hub carries one root kit.
 

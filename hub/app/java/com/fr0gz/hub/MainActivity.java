@@ -1,4 +1,4 @@
-package com.gillahub.app;
+package com.fr0gz.hub;
 
 import android.app.Activity;
 import android.content.BroadcastReceiver;
@@ -293,11 +293,7 @@ public final class MainActivity extends Activity implements ApkInstaller.Listene
         root.addView(title);
         root.addView(spaced(label(getString(R.string.tagline), 16, COL_BODY, false), 4));
 
-        TextView hint = label(
-            "Tap a button once. The app is installed from inside this tool and opens by itself. "
-                + "The first time, the headset asks you to allow installs from this app.",
-            15, COL_MUTED, false);
-        root.addView(spaced(hint, 10));
+        root.addView(spaced(buildGuideCard(), 16));
 
         for (Catalog.Tool tool : Catalog.TOOLS) {
             root.addView(spaced(buildCard(tool), 16));
@@ -396,11 +392,24 @@ public final class MainActivity extends Activity implements ApkInstaller.Listene
         return card;
     }
 
+    private View buildGuideCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(roundRect(COL_CARD, 18, 0xFF3D5C2C, 1));
+        int p = dp(18);
+        card.setPadding(p, p, p, p);
+        card.addView(label("How to use \u2014 in order", 24, COL_TITLE, true));
+        for (String[] section : Catalog.GUIDE) {
+            card.addView(spaced(label(section[0], 13, COL_ACCENT, true), 12));
+            card.addView(spaced(label(section[1], 15, COL_BODY, false), 3));
+        }
+        return card;
+    }
+
     private View buildCredits() {
         LinearLayout card = cardBox();
         card.addView(label("Credits", 16, COL_TITLE, true));
         StringBuilder sb = new StringBuilder();
-        sb.append("The apps inside this hub belong to their authors. The hub only installs and opens them.\n");
         for (String line : Catalog.CREDITS) {
             sb.append("\u2022 ").append(line).append('\n');
         }
