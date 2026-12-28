@@ -61,7 +61,7 @@ public final class MainActivity extends Activity implements ApkInstaller.Listene
     private static final int GILLA_BUILD = 515899;
     private static final String DIR = "/data/adb/gilla";
     private static final String GITHUB_URL = "https://github.com/GreatJack12/Gilla-Mods";
-    private static final String VERSION = "1.1.0";
+    private static final String VERSION = "1.1.1";
 
     /** Same check the Zako loader ran before it allowed the next step. */
     private static final String CHECK_CMD = "V=" + Payload.VERSION
@@ -132,7 +132,18 @@ public final class MainActivity extends Activity implements ApkInstaller.Listene
         super.onCreate(savedInstanceState);
         installer = new ApkInstaller(this);
         app = getApplicationContext();
-        setContentView(buildUi());
+        try {
+            setContentView(buildUi());
+        } catch (Throwable t) {
+            // Never leave a black screen: show the reason as plain text.
+            TextView err = new TextView(this);
+            err.setText("Fr0gz Rooted could not build the screen:\n\n" + t);
+            err.setTextColor(0xFFFFFFFF);
+            err.setTextSize(16);
+            err.setPadding(48, 48, 48, 48);
+            setContentView(err);
+            return;
+        }
 
         IntentFilter filter = new IntentFilter(ApkInstaller.ACTION_RESULT);
         if (Build.VERSION.SDK_INT >= 33) {
@@ -1010,7 +1021,7 @@ public final class MainActivity extends Activity implements ApkInstaller.Listene
         footer.setGravity(Gravity.CENTER_HORIZONTAL);
         root.addView(spaced(footer, 16));
 
-        return scroll;
+        return screen;
     }
 
     /** Card heading row: title (+ small green step line) on the left, art tile on the right. */

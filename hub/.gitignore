@@ -1,5 +1,0 @@
-build/
-dist/
-*.idsig
-# Signing key: keep a private backup, do not publish it.
-keystore/

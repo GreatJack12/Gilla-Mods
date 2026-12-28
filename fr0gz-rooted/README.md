@@ -4,7 +4,7 @@ Rooted Gilla mod for the real Gilla app (`com.playgilla.gilla`), with the C.N.E.
 inside the same APK. New app id `com.fr0gz.rooted`, so it installs next to Zako instead of
 updating it; Zako can be removed.
 
-- Package: `com.fr0gz.rooted` · version 1.1.0 (code 2)
+- Package: `com.fr0gz.rooted` · version 1.1.1 (code 3)
 - Min Android: 10 (API 29). Built for Meta Quest 2 / 3 / 3S / Pro.
 - Output: `dist/Fr0gzRooted.apk` (222,991,822 bytes: C.N.E. root kit 182 MB + mod payload 40 MB + art).
 - Ready-made build: download `Fr0gzRooted.apk` from Releases.
