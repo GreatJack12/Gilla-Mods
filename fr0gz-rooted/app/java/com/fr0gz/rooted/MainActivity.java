@@ -24,6 +24,8 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -59,6 +61,7 @@ public final class MainActivity extends Activity implements ApkInstaller.Listene
     private static final int GILLA_BUILD = 515899;
     private static final String DIR = "/data/adb/gilla";
     private static final String GITHUB_URL = "https://github.com/GreatJack12/Gilla-Mods";
+    private static final String VERSION = "1.1.0";
 
     /** Same check the Zako loader ran before it allowed the next step. */
     private static final String CHECK_CMD = "V=" + Payload.VERSION
@@ -763,20 +766,57 @@ public final class MainActivity extends Activity implements ApkInstaller.Listene
     // ---------------------------------------------------------------- UI construction
 
     private View buildUi() {
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(COL_BG);
-        scroll.setFillViewport(true);
+        FrameLayout screen = new FrameLayout(this);
+        screen.setBackgroundColor(COL_BG);
+        ImageView bg = new ImageView(this);
+        bg.setImageResource(R.drawable.bg);
+        bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        bg.setContentDescription(null);
+        screen.addView(bg, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        LinearLayout root = new LinearLayout(this);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setVerticalScrollBarEnabled(false);
+        screen.addView(scroll, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        Column root = new Column(this);
         root.setOrientation(LinearLayout.VERTICAL);
         int pad = dp(22);
         root.setPadding(pad, pad, pad, pad);
-        scroll.addView(root, new ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        scroll.addView(root, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
 
-        root.addView(label("FR0GZ", 40, COL_ACCENT, true));
-        root.addView(label("ROOTED", 40, COL_TITLE, true));
-        root.addView(spaced(label(getString(R.string.tagline), 15, COL_BODY, false), 4));
+        // Hero banner (art/banner.webp), rounded and fitted.
+        ImageView banner = new ImageView(this);
+        banner.setImageResource(R.drawable.banner);
+        banner.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        banner.setBackground(roundRect(COL_BG, 20, COL_STROKE, 1));
+        banner.setClipToOutline(true);
+        banner.setContentDescription("Fr0gz Rooted");
+        root.addView(banner, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(236)));
+
+        // Title row: FR0GZ / ROOTED + app icon (art/icon.webp).
+        LinearLayout headerRow = new LinearLayout(this);
+        headerRow.setOrientation(LinearLayout.HORIZONTAL);
+        headerRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout titleCol = new LinearLayout(this);
+        titleCol.setOrientation(LinearLayout.VERTICAL);
+        titleCol.addView(label("FR0GZ", 40, COL_ACCENT, true));
+        titleCol.addView(label("ROOTED", 40, COL_TITLE, true));
+        titleCol.addView(spaced(label(getString(R.string.tagline), 15, COL_BODY, false), 4));
+        headerRow.addView(titleCol, new LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ImageView appIcon = new ImageView(this);
+        appIcon.setImageResource(R.drawable.ic_app);
+        appIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        appIcon.setContentDescription("Fr0gz Rooted icon");
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(84), dp(84));
+        iconLp.leftMargin = dp(14);
+        headerRow.addView(appIcon, iconLp);
+        root.addView(spaced(headerRow, 18));
 
         LinearLayout chips = new LinearLayout(this);
         chips.setOrientation(LinearLayout.HORIZONTAL);
@@ -787,8 +827,8 @@ public final class MainActivity extends Activity implements ApkInstaller.Listene
 
         // ---- Step 1
         LinearLayout c1 = cardBox(true);
-        c1.addView(label("1 \u00b7 Root your Quest", 22, COL_TITLE, true));
-        c1.addView(spaced(label("STEP 1 \u00b7 ROOT KIT C.N.E. (INSIDE THIS APP)", 12, COL_ACCENT, true), 3));
+        c1.addView(cardHeader("1 \u00b7 Root your Quest", 22, "STEP 1 \u00b7 ROOT KIT C.N.E. (INSIDE THIS APP)",
+            R.drawable.ic_step1, 72));
         c1.addView(spaced(label("This app carries the C.N.E. root kit inside it (by ANDROIDD, unchanged). "
             + "Install it, open it and follow its own steps. When the headset is rooted, come back: this app "
             + "checks for root by itself. If root was already allowed and commands fail, set Fr0gz Rooted's "
@@ -820,8 +860,8 @@ public final class MainActivity extends Activity implements ApkInstaller.Listene
 
         // ---- Step 2
         LinearLayout c2 = cardBox(false);
-        c2.addView(label("2 \u00b7 Install the menu", 22, COL_TITLE, true));
-        c2.addView(spaced(label("STEP 2 \u00b7 FRIDA MENU + BYPASS \u00b7 GILLA " + GILLA_BUILD, 12, COL_ACCENT, true), 3));
+        c2.addView(cardHeader("2 \u00b7 Install the menu", 22,
+            "STEP 2 \u00b7 FRIDA MENU + BYPASS \u00b7 GILLA " + GILLA_BUILD, R.drawable.ic_step2, 72));
         c2.addView(spaced(label("Installs the mod payload with root: Frida injector, menu, bypass watcher, "
             + "root-hide files and the native menu library go to " + DIR + " and Gilla's data folder. "
             + "It does not start Gilla.", 15, COL_BODY, false), 8));
@@ -840,8 +880,8 @@ public final class MainActivity extends Activity implements ApkInstaller.Listene
 
         // ---- Step 3
         LinearLayout c3 = cardBox(false);
-        c3.addView(label("3 \u00b7 Arm bypass & play", 22, COL_TITLE, true));
-        c3.addView(spaced(label("STEP 3 \u00b7 REAL GILLA \u00b7 REAL SERVERS", 12, COL_ACCENT, true), 3));
+        c3.addView(cardHeader("3 \u00b7 Arm bypass & play", 22, "STEP 3 \u00b7 REAL GILLA \u00b7 REAL SERVERS",
+            R.drawable.ic_step3, 72));
         c3.addView(spaced(label("Launch Gilla with the bypass watcher on, or arm the watcher and start Gilla "
             + "yourself. The watcher hides the root and Frida traces and injects the menu when Gilla starts.",
             15, COL_BODY, false), 8));
@@ -898,7 +938,7 @@ public final class MainActivity extends Activity implements ApkInstaller.Listene
 
         // ---- Identity tools
         LinearLayout c4 = cardBox(false);
-        c4.addView(label("Identity tools", 18, COL_TITLE, true));
+        c4.addView(cardHeader("Identity tools", 18, null, R.drawable.ic_id, 56));
         c4.addView(spaced(label("These only reset local data and local ids. A server ban is enforced by Gilla "
             + "sign-in and cannot be cleared from the device; it expires on its own.", 14, COL_MUTED, false), 6));
         identityStatusView = label("", 13, COL_BODY, false);
@@ -952,7 +992,7 @@ public final class MainActivity extends Activity implements ApkInstaller.Listene
 
         // ---- About / link
         LinearLayout cAbout = cardBox(false);
-        cAbout.addView(label("Fr0gz Rooted 1.0.0", 18, COL_TITLE, true));
+        cAbout.addView(cardHeader("Fr0gz Rooted " + VERSION, 18, null, R.drawable.ic_app, 52));
         cAbout.addView(spaced(label("Made by Fr0gz. Root kit: C.N.E. by ANDROIDD (bundled, unchanged). "
             + "Mod payload: Zako payload files (unchanged). Gilla is by Play Gilla. Modding can get an "
             + "account or headset banned; a server ban cannot be cleared from the device.", 13, COL_MUTED, false), 6));
@@ -966,11 +1006,50 @@ public final class MainActivity extends Activity implements ApkInstaller.Listene
         cAbout.addView(spaced(btnGithub, 10));
         root.addView(spaced(cAbout, 16));
 
-        TextView footer = label("Fr0gz Rooted 1.0.0 \u00b7 for Meta Quest (Android 10+)", 12, COL_MUTED, false);
+        TextView footer = label("Fr0gz Rooted " + VERSION + " \u00b7 for Meta Quest (Android 10+)", 12, COL_MUTED, false);
         footer.setGravity(Gravity.CENTER_HORIZONTAL);
         root.addView(spaced(footer, 16));
 
         return scroll;
+    }
+
+    /** Card heading row: title (+ small green step line) on the left, art tile on the right. */
+    private LinearLayout cardHeader(String title, float titleSp, String subtitle, int iconRes, int iconDp) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.addView(label(title, titleSp, COL_TITLE, true));
+        if (subtitle != null) {
+            col.addView(spaced(label(subtitle, 12, COL_ACCENT, true), 3));
+        }
+        row.addView(col, new LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(iconRes);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        icon.setContentDescription(title);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(iconDp), dp(iconDp));
+        lp.leftMargin = dp(12);
+        row.addView(icon, lp);
+        return row;
+    }
+
+    /** Column that keeps a readable width on wide panels; the ScrollView centers it. */
+    private final class Column extends LinearLayout {
+        Column(Context context) {
+            super(context);
+        }
+
+        @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            int max = dp(640);
+            if (MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED && MeasureSpec.getSize(widthSpec) > max) {
+                widthSpec = MeasureSpec.makeMeasureSpec(max, MeasureSpec.EXACTLY);
+            }
+            super.onMeasure(widthSpec, heightSpec);
+        }
     }
 
     /** Adds one status chip to the row and returns the TextView that shows its value. */
