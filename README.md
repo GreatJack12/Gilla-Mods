@@ -33,9 +33,9 @@ If the original SpoomzLauncher is installed on the headset, uninstall it first: 
 
 ## Fr0gz Rooted (rooted Gilla mod, real Gilla servers)
 
-Download **[Fr0gzRooted.apk](https://github.com/GreatJack12/Gilla-Mods/releases/latest)** from Releases (222.7 MB — the C.N.E. root kit is inside).
+Download **[Fr0gzRooted.apk](https://github.com/GreatJack12/Gilla-Mods/releases/latest)** from Releases (223 MB — the C.N.E. root kit is inside).
 
-Fr0gz Rooted is a new app (`com.fr0gz.rooted`), not an update of Zako: it installs next to Zako and Zako can be removed. It has its own screen (not Zako's UI), a GitHub button instead of Zako's Discord link, and it bundles the C.N.E. root kit so one APK does root, mod, bypass and launch. It keeps the real Gilla (`com.playgilla.gilla`) untouched and injects the mod menu into the running game with root (Frida), with a bypass that hides the root and Frida traces. The mod payload is Zako's payload, byte-identical, so the in-game menu still shows its own menu text.
+Fr0gz Rooted is a new app (`com.fr0gz.rooted`), not an update of Zako: it installs next to Zako and Zako can be removed. It has its own screen (not Zako's UI) with its own art (frog banner, step icons, background, app icon), a GitHub button instead of Zako's Discord link, and it bundles the C.N.E. root kit so one APK does root, mod, bypass and launch. It keeps the real Gilla (`com.playgilla.gilla`) untouched and injects the mod menu into the running game with root (Frida), with a bypass that hides the root and Frida traces. The mod payload is Zako's payload, byte-identical, so the in-game menu still shows its own menu text.
 
 Needs: the real Gilla from the Meta store (build 515899 only) and Wi-Fi. Root is done in step 1; the root kit is bundled, so no separate root download is needed.
 
@@ -48,13 +48,13 @@ Needs: the real Gilla from the Meta store (build 515899 only) and Wi-Fi. Root is
 
 Keep in mind:
 - Gilla checks the client at sign-in and about every 30 seconds. Play Gilla bans modded accounts and headsets; a ban wave on December 20 banned 300+ modders. A server ban is enforced by Gilla sign-in and cannot be cleared from the device; it expires on its own.
-- Fr0gz Rooted source and build steps are in [`fr0gz-rooted/`](fr0gz-rooted/). Its APK is 222.7 MB, over Git's 100 MB file limit, so it is published in Releases only.
+- Fr0gz Rooted source and build steps are in [`fr0gz-rooted/`](fr0gz-rooted/). Its APK is 223 MB, over Git's 100 MB file limit, so it is published in Releases only.
 
 | App | Package | Size | SHA-256 |
 | --- | --- | --- | --- |
 | Fr0gz Hub 2.0.0 | `com.fr0gz.hub` | 217,959 bytes | `5025eadefd2f81c0a36c0fb79fe24cc046e294ac14fd8b9a70a19608f9340249` |
 | Fr0gz Mods (SpoomzLauncher 1.5 rebuild) | `com.spoomz.launcher` | 152,516 bytes | `70a01146534209a02f019f7be822fb8fd1bfbef79ef5a96e6081ab4f2ea6df9d` |
-| Fr0gz Rooted 1.0.0 | `com.fr0gz.rooted` | 222,725,028 bytes | `573263903ef42734530ee620d90fae1ae11def8274282ff46807668a00bbb695` |
+| Fr0gz Rooted 1.1.0 | `com.fr0gz.rooted` | 222,991,822 bytes | `67d23b9c338179e5fe1fdfa45e03ec2950929dde2d328e867af091993080854f` |
 
 Android 10+ (Quest 2 / 3 / 3S / Pro). Hub source is in [`hub/`](hub/) with the Fr0gz Mods build in [`hub/apks/spoomz.apk`](hub/apks/spoomz.apk).
 
