@@ -1,19 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.fr0gz.hub"
-    android:versionCode="1"
-    android:versionName="1.0.0">
+    android:versionCode="2"
+    android:versionName="2.0.0">
 
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <queries>
-        <package android:name="cne.root.app" />
-        <package android:name="com.derootify.app" />
         <package android:name="com.spoomz.launcher" />
-        <package android:name="com.gilla.launcher" />
-        <package android:name="com.threethan.launcher" />
         <package android:name="com.gilla.play" />
         <package android:name="com.playgilla.gilla" />
     </queries>

@@ -1,7 +1,8 @@
 #!/usr/bin/env sh
 # Builds dist/Fr0gzHub.apk with the Android SDK tools only (no Gradle).
 # Needs: JDK 17+, Python 3, Android SDK with platform android-34 and build-tools 36.0.0.
-# Source APKs are read from (in order): $APKS_DIR, ./apks, ../apks (repo layout).
+# The bundled Fr0gz Mods APK is read from (in order): ./apks/spoomz.apk, $APKS_DIR,
+# ../apks (repo layout). The original SpoomzLauncher_(1).apk is used as a last fallback.
 set -eu
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
@@ -29,11 +30,11 @@ if [ ! -f "$BT/lib/d8.jar" ]; then
   exit 1
 fi
 
-# Standalone layout (./apks/cne.apk, ...) or Gilla-Mods repo layout (../apks/CNE.apk, ...).
+# Standalone layout (./apks/spoomz.apk) or Gilla-Mods repo layout (../apks/SpoomzLauncher_(1).apk).
 if [ -z "${APKS_DIR:-}" ]; then
-  if [ -f "$ROOT/apks/cne.apk" ]; then
+  if [ -f "$ROOT/apks/spoomz.apk" ]; then
     APKS_DIR="$ROOT/apks"
-  elif [ -f "$ROOT/../apks/CNE.apk" ]; then
+  elif [ -f "$ROOT/../apks/SpoomzLauncher_(1).apk" ]; then
     APKS_DIR="$(CDPATH= cd -- "$ROOT/../apks" && pwd)"
   else
     APKS_DIR="$ROOT/apks"
@@ -51,12 +52,9 @@ pick() {
   return 1
 }
 
-CNE_APK="$(pick "$APKS_DIR/cne.apk" "$APKS_DIR/CNE.apk")" || {
-  echo "       In the repo, run 'sh apks/CNE/reassemble.sh' first." >&2; exit 1; }
-DEROOTIFY_APK="$(pick "$APKS_DIR/derootify.apk" "$APKS_DIR/DeRootify-v1.0.2.apk")"
-LIGHTNING_APK="$(pick "$APKS_DIR/lightning.apk" "$APKS_DIR/LightningLauncher.apk")"
-SPOOMZ_APK="$(pick "$APKS_DIR/spoomz.apk" "$APKS_DIR/SpoomzLauncher_(1).apk")"
-ZAKO_APK="$(pick "$APKS_DIR/zako.apk" "$APKS_DIR/ZakoLauncher-1.0.7-515899 (1).apk")"
+# The Fr0gz Mods build (spoomz.apk) wins over the original SpoomzLauncher file.
+SPOOMZ_APK="$(pick "$ROOT/apks/spoomz.apk" "$APKS_DIR/spoomz.apk" "$ROOT/../apks/spoomz.apk" \
+  "$APKS_DIR/SpoomzLauncher_(1).apk" "$ROOT/../apks/SpoomzLauncher_(1).apk")"
 
 tool() {
   if [ -f "$1.exe" ]; then echo "$1.exe"; else echo "$1"; fi
@@ -66,11 +64,7 @@ ZIPALIGN="$(tool "$BT/zipalign")"
 
 rm -rf build dist
 mkdir -p build/gen build/classes build/dex build/assets/apks dist
-cp "$CNE_APK" build/assets/apks/cne.apk
-cp "$DEROOTIFY_APK" build/assets/apks/derootify.apk
-cp "$LIGHTNING_APK" build/assets/apks/lightning.apk
 cp "$SPOOMZ_APK" build/assets/apks/spoomz.apk
-cp "$ZAKO_APK" build/assets/apks/zako.apk
 
 echo "[1/7] resources"
 "$AAPT2" compile --dir app/res -o build/res.zip

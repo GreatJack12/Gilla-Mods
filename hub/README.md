@@ -1,64 +1,80 @@
 # Fr0gz Hub
 
-One Quest app that replaces the step-by-step tutorial. It carries every tool from the
-Gilla Mods collection inside itself, installs the one you pick and opens it. The user
-never moves APK files around by hand.
+One small Quest app for the no-root Gilla mod. It carries **Fr0gz Mods** inside itself,
+installs it with one tap and opens it. No root, no root tools, no manual file moving.
 
 - Package: `com.fr0gz.hub`
 - Min Android: 10 (API 29). Built for Meta Quest 2 / 3 / 3S / Pro.
-- Output: `dist/Fr0gzHub.apk` (about 227 MB, everything embedded).
+- Output: `dist/Fr0gzHub.apk` (under 1 MB; the launcher is embedded).
 - Ready-made build: download `Fr0gzHub.apk` from the repository Releases page.
+- Bundled launcher: **Fr0gz Mods** (`apks/spoomz.apk`, 152 KB) — also published alone as
+  `Fr0gzMods.apk` in the same release.
 
 ## Screen layout, top to bottom
 
 1. Title "Fr0gz Hub" and the tagline.
-2. **How to use — in order**: the written guide. It covers the one-time "Allow from this
-   source" setting, Path A (no-root Gilla mod), Path B (rooted Gilla mod), undo root, and
-   how the cards behave. The text lives in `Catalog.GUIDE`.
-3. One card per tool, in the order the guide uses them.
+2. **How to use — in order**: the written guide. No root needed, the one-time "Allow from
+   this source" setting, install Fr0gz Mods, install the Gilla mod, play, update. The text
+   lives in `Catalog.GUIDE`.
+3. **Fr0gz Mods** card: Install & open → Open after install, plus Uninstall.
 4. **Gilla game**: shows whether Gilla is installed and opens it.
-5. **Credits**: Fr0gz Hub and the author of each bundled app.
+5. **Credits**.
 
 ### Guide steps (same text as in the APK)
 
-**First time:** tap Install & open on any card. The headset opens a settings page once:
-turn on "Allow from this source" for Fr0gz Hub, then go back. The install continues by itself.
+**No root needed:** you do not need to root your Quest and you do not need any root tool.
+Fr0gz Mods works on a normal headset.
 
-**Path A — Gilla mod, no root (easiest)**
-1. Tap "Gilla mod (no root)" → Install & open. SpoomzLauncher opens.
-2. In SpoomzLauncher tap INSTALL NEW GILLA. It downloads and installs the mod. Needs Wi-Fi; keep about 3 GB free.
-3. Tap LAUNCH GILLA. Turn on the private-room toggle first if you want a private room.
+**First time:** tap Install & open on the Fr0gz Mods card. If the headset opens a settings
+page, turn on "Allow from this source" for Fr0gz Hub, then go back. The install continues
+by itself.
 
-**Path B — Gilla mod, rooted**
-1. Tap "Root your Quest" → Install & open. Follow the steps inside C.N.E. until it finishes. If the headset restarts, open Fr0gz Hub again.
-2. Tap "Gilla mod (rooted)" → Install & open. Zako opens.
-3. In Zako tap INSTALL / UPDATE MOD and allow root. Then tap ARM BYPASS, then LAUNCH GILLA.
+1. **Install Fr0gz Mods:** tap Install & open on the card. Fr0gz Mods opens by itself. If
+   the headset asks, allow installs from Fr0gz Mods too.
+2. **Install the Gilla mod:** in Fr0gz Mods tap INSTALL NEW GILLA. It downloads the mod
+   and installs it. Needs Wi-Fi; keep about 3 GB free. When the headset pop-up shows, tap
+   Install.
+3. **Play:** back in Fr0gz Mods tap LAUNCH GILLA. Turn on the private-room toggle first if
+   you want a private room.
+4. **After that:** to update, open Fr0gz Mods and tap UPDATE GILLA.
 
-**Undo root:** tap "Unroot and clean up" → Install & open, then use DeRootify.
+## Fr0gz Mods (the rebranded launcher)
 
-## Cards
+`apks/spoomz.apk` is the SpoomzLauncher 1.5 APK rebuilt as Fr0gz Mods:
 
-| Card tag | Card | Bundled APK | Installs package |
-| --- | --- | --- | --- |
-| PATH A · STEP 1 · NO ROOT | Gilla mod (no root) | `SpoomzLauncher_(1).apk` (SpoomzLauncher 1.5) | `com.spoomz.launcher` |
-| PATH B · STEP 1 · ROOT | Root your Quest | `CNE.apk` (C.N.E. 1.0.0) | `cne.root.app` |
-| PATH B · STEP 2 · AFTER ROOT | Gilla mod (rooted) | `ZakoLauncher-1.0.7-515899 (1).apk` (Zako Launcher 1.0.7) | `com.gilla.launcher` |
-| UNDO ROOT · CLEANUP | Unroot and clean up | `DeRootify-v1.0.2.apk` (DeRootify 1.0.2) | `com.derootify.app` |
-| OPTIONAL · EXTRA | Lightning Launcher+ | `LightningLauncher.apk` (10.0.1, GPL-3.0) | `com.threethan.launcher` |
+| What | Before | After |
+| --- | --- | --- |
+| App name (launcher label) | `SpoomzLauncher` | `Fr0gz Mods` |
+| Icon + adaptive foreground | Spoomz logo | dark tile, green circle, bold **F** |
+| Header image in the app | Spoomz logo | `FR0GZ` / `MODS` wordmark |
+| Tagline | "A non-root working Gilla mod" | "A no-root Gilla mod by Fr0gz" |
+| Buttons / labels | `JOIN SPOOMZ MODDING`, `SPOOMZ PAID` | `JOIN FR0GZ MODDING`, `FR0GZ PAID` |
+| Bug-report header, user agent | `SpoomzLauncher` | `Fr0gz Mods` / `Fr0gzMods` |
+| Signature | SPOOMZ key | Fr0gz key (`CN=Fr0gz Hub`, same key as the hub) |
 
-`CrimsonRoot` from the collection is not bundled: it is the same root kit as C.N.E.
-with another package name, so keeping both would install two root tools.
+Kept on purpose so the launcher still works: package `com.spoomz.launcher`, version
+1.5 (code 6), the Gilla download sources (`SpoomzVR/Gillamodlauncher` GitHub releases and
+the Google Drive fallback), the `com.spoomz.launcher.paid` check, and the intent extras.
 
-## How it works
+Because the signature changed, a headset that still has the original SpoomzLauncher
+installed must uninstall it first; the hub shows "A different copy of this app is
+installed. Remove it first, then install again." and the card's Uninstall button does
+that.
 
-- Every APK is stored uncompressed in `assets/apks/` of the hub.
+How it was made: decode with apktool 3.0.3, edit `res/values/strings.xml`, the visible
+`const-string` literals in `smali/com/spoomz/launcher/{Config,Downloader,Installer,Scene}.smali`,
+and the four PNGs (`ic_fg`, `logo`, `ic_launcher` xhdpi/xxxhdpi), rebuild, zipalign, sign
+with `keystore/fr0gz-hub.jks` (alias `fr0gz`).
+
+## How the hub works
+
+- Fr0gz Mods is stored uncompressed in `assets/apks/spoomz.apk` of the hub.
 - Tapping **Install & open** copies the asset into a `PackageInstaller` session and
-  commits it. The headset shows its normal install dialog; the hub opens the app after
+  commits it. The headset shows its normal install dialog; the hub opens Fr0gz Mods after
   the install succeeds and shows the reason on the card if it fails.
 - The first install opens the "install unknown apps" settings page once. When the user
   comes back with the switch on, the pending install continues by itself.
-- Installed cards show **Open** and **Uninstall**. The original APKs keep their own
-  package names and signatures, so every tool still works exactly as it does alone.
+- Installed card shows **Open** and **Uninstall**.
 - No internet permission is used by the hub itself.
 
 ## Build
@@ -81,30 +97,23 @@ build.bat
 sh build.sh
 ```
 
-When building inside the Gilla-Mods repository, the build reads the five APKs from
-`../apks/` (`CNE.apk`, `DeRootify-v1.0.2.apk`, `LightningLauncher.apk`,
-`SpoomzLauncher_(1).apk`, `ZakoLauncher-1.0.7-515899 (1).apk`). Assemble `CNE.apk` first:
+The build reads the bundled launcher from, in order: `./apks/spoomz.apk`, `$APKS_DIR`,
+`../apks/spoomz.apk` (repo `hub/apks/`), then `../apks/SpoomzLauncher_(1).apk` (original).
+Standalone checkouts keep the Fr0gz Mods APK in `apks/spoomz.apk`; the Gilla-Mods repo
+keeps it in `hub/apks/spoomz.apk`. Set `ANDROID_SDK` (or `ANDROID_HOME`) if the SDK is not
+in the default location.
 
-```sh
-sh apks/CNE/reassemble.sh
-sh hub/build.sh
-```
-
-Standalone copies under `hub/apks/` (`cne.apk`, `spoomz.apk`, `zako.apk`,
-`derootify.apk`, `lightning.apk`) are used if present. `APKS_DIR` overrides the search.
-Set `ANDROID_SDK` (or `ANDROID_HOME`) if the SDK is not in the default location.
-
-The build runs `aapt2 compile/link`, `javac`, `d8`, `tools/apkpack.py`, `zipalign`,
-and `apksigner`, and ends with `dist/Fr0gzHub.apk`. Build steps: compile resources, link
-the base APK with assets stored uncompressed (`-0 apk`), compile Java (`--release 11`),
-dex with d8 (min API 29), add a stored `classes.dex`, align, sign, verify.
+The build runs `aapt2 compile/link`, `javac`, `d8`, `tools/apkpack.py`, `zipalign`, and
+`apksigner`, and ends with `dist/Fr0gzHub.apk`. Build steps: compile resources, link the
+base APK with the asset stored uncompressed (`-0 apk`), compile Java (`--release 11`), dex
+with d8 (min API 29), add a stored `classes.dex`, align, sign, verify.
 
 ### Signing
 
 `keystore/fr0gz-hub.jks` is created on the first build (alias `fr0gz`, password
-`android`, self-signed). Keep this file: updates must be signed with the same key, or the
-headset will refuse to install the new hub over the old one. The keystore is ignored by
-git on purpose.
+`android`, self-signed, `CN=Fr0gz Hub`). The same key signs the hub and Fr0gz Mods. Keep
+this file: updates must be signed with the same key, or the headset refuses to install
+over the old copy. The keystore is ignored by git on purpose.
 
 ## Install on the headset
 
@@ -114,37 +123,29 @@ With a Quest in developer mode and USB connected:
 adb install -r dist/Fr0gzHub.apk
 ```
 
-Or copy the APK to the headset and open it in the Files app.
+Or copy the APK to the headset and open it in the Files app. Fr0gz Mods alone:
+`adb install -r dist/Fr0gzMods.apk`.
 
 ## Change the branding or texts
 
-- App name and tagline: `app/res/values/strings.xml` (`app_name`, `tagline`).
-- Icon: replace the five `app/res/mipmap-*/ic_launcher.png` files.
+- Hub name and tagline: `app/res/values/strings.xml` (`app_name`, `tagline`).
+- Hub icon: replace the five `app/res/mipmap-*/ic_launcher.png` files.
 - Guide text: `Catalog.GUIDE` in `app/java/com/fr0gz/hub/Catalog.java`.
 - Card titles, tags, descriptions and credits: `Catalog.TOOLS` and `Catalog.CREDITS`.
-- Package name: change `package="com.fr0gz.hub"` in `app/AndroidManifest.xml`, the
-  `com.fr0gz.hub` package in the three Java files, the `ACTION_RESULT` string in
-  `ApkInstaller.java`, and the folder `app/java/com/fr0gz/hub`.
 - Bump `versionCode` / `versionName` in the manifest for each release.
 
-## Update a bundled tool
+## Update the bundled launcher
 
-1. Replace the APK (in `../apks/` for the repo layout, or in `apks/` standalone).
+1. Replace `apks/spoomz.apk` (standalone) or `hub/apks/spoomz.apk` (repo).
 2. If its package name changed, update `Catalog.TOOLS` in `Catalog.java`.
-3. Update `SHA256SUMS.txt` in the collection.
-4. Rebuild. The hub card shows the installed version read from the headset.
+3. Update `apks/SHA256SUMS.txt`.
+4. Rebuild. The card shows the installed version read from the headset.
 
 ## Notes and limits
 
-- The hub orchestrates; it does not change the bundled apps. Each app belongs to its
-  author: SpoomzLauncher (signed SPOOMZ), Zako Launcher (signed KAI), C.N.E. root kit
-  (signed ANDROIDD), DeRootify (github.com/RandomShitTest/DeRootify), Lightning
-  Launcher+ (threethan, GPL-3.0). See the Credits card and the collection README.
-- SpoomzLauncher looks for modded Gilla builds in `SpoomzVR/Gillamodlauncher` releases and
-  falls back to a Google Drive link. That GitHub repo returned 404 when this project was
-  built, so only the Drive fallback is known to exist. The hub does not change that.
-- Zako Launcher needs root from C.N.E. and keeps its scripts in `/data/adb/gilla`.
-- Rooting touches the headset OS. The bundled root kit carries per-build device targets
-  (Quest 2 / 3 / 3S / Pro); use it only on a supported build.
-- The APK was built and checked on the build machine only; the install flow and auto-open
-  still need a check on a real headset.
+- No root is used or needed. Root tools are not bundled.
+- Fr0gz Mods is a rebuilt SpoomzLauncher. The base launcher is by SPOOMZ (signed SPOOMZ);
+  the Gilla mod itself is not included: Fr0gz Mods downloads it from the
+  `SpoomzVR/Gillamodlauncher` releases and falls back to a Google Drive link.
+- The launcher and the hub were built and checked on the build machine only. The install
+  flow, the auto-open and the branded screens still need a check on a real headset.
